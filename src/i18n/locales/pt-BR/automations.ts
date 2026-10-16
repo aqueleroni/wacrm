@@ -246,6 +246,7 @@ export const automations = {
         time_of_day: 'Horário do dia',
       },
       operandLabel: 'Operando',
+      timezoneLabel: 'Fuso horário',
       placeholderTime: 'HH:mm-HH:mm',
       placeholderContact: 'nome / e-mail / empresa',
       placeholderTag: 'id da tag',

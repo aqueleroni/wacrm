@@ -245,6 +245,7 @@ export const automations = {
         time_of_day: "Time of day",
       },
       operandLabel: "Operand",
+      timezoneLabel: "Time zone",
       placeholderTime: "HH:mm-HH:mm",
       placeholderContact: "name / email / company",
       placeholderTag: "tag id",
