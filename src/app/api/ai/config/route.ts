@@ -11,6 +11,7 @@ import { embedTexts } from '@/lib/ai/embeddings'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { AiError, type AiProvider } from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
+import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 
@@ -200,7 +201,7 @@ export async function POST(request: Request) {
     }
     if (rawKey) {
       apiKeyPlain = rawKey
-    } else if (existing?.api_key) {
+    } else if (existing?.api_key && canReuseStoredAiKey(existing, provider, baseUrl)) {
       try {
         apiKeyPlain = decrypt(existing.api_key)
       } catch {
