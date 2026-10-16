@@ -320,6 +320,14 @@ const TEXT_MESSAGE = {
 
 const LEGACY_CONTACTS = [{ wa_id: '15551230000', profile: { name: 'Ada' } }]
 
+function signedPost(body: BodyInit) {
+  return new Request('http://localhost/api/whatsapp/webhook', {
+    method: 'POST',
+    headers: { 'x-hub-signature-256': 'sha256=stub' },
+    body,
+  })
+}
+
 function inboundRequest(
   message: Record<string, unknown> = TEXT_MESSAGE,
   contacts: Record<string, unknown>[] = LEGACY_CONTACTS,
@@ -340,10 +348,7 @@ function inboundRequest(
       },
     ],
   }
-  return {
-    text: async () => JSON.stringify(body),
-    headers: { get: () => 'sha256=stub' },
-  } as unknown as Request
+  return signedPost(JSON.stringify(body))
 }
 
 async function runWebhook(
@@ -373,10 +378,7 @@ async function runStatusWebhook(status: Record<string, unknown>) {
       },
     ],
   }
-  const res = await POST({
-    text: async () => JSON.stringify(body),
-    headers: { get: () => 'sha256=stub' },
-  } as unknown as Request)
+  const res = await POST(signedPost(JSON.stringify(body)))
   for (const cb of h.state.afterCallbacks) await cb()
   return res
 }
@@ -900,6 +902,39 @@ describe('inbound webhook: contact name backfill (#519 regression guard)', () =>
   })
 })
 
+describe('template-lifecycle webhooks: WABA id is threaded to the handler (#534)', () => {
+  it('passes entry.id as wabaId so an unknown template can be stubbed for the right account', async () => {
+    const value = {
+      event: 'APPROVED',
+      message_template_id: '4242',
+      message_template_name: 'created_in_meta',
+      message_template_language: 'en_US',
+    }
+    const body = {
+      entry: [
+        {
+          id: 'WABA-1',
+          changes: [{ field: 'message_template_status_update', value }],
+        },
+      ],
+    }
+    const req = signedPost(JSON.stringify(body))
+
+    await POST(req)
+    for (const cb of h.state.afterCallbacks) await cb()
+
+    const mockHandle = vi.mocked(handleTemplateWebhookChange)
+    expect(mockHandle).toHaveBeenCalledTimes(1)
+    expect(mockHandle.mock.calls[0][0]).toEqual({
+      field: 'message_template_status_update',
+      value,
+      wabaId: 'WABA-1',
+    })
+    // A template event must not fall through to the messaging branch.
+    expect(h.state.upsertCalls).toHaveLength(0)
+  })
+})
+
 describe('status webhook: failed statuses keep Meta\'s reason (#535)', () => {
   const FAILED_STATUS = {
     id: 'wamid.OUT1',
@@ -1002,42 +1037,6 @@ describe('status webhook: failed statuses keep Meta\'s reason (#535)', () => {
   })
 })
 
-describe('template-lifecycle webhooks: WABA id is threaded to the handler (#534)', () => {
-  it('passes entry.id as wabaId so an unknown template can be stubbed for the right account', async () => {
-    const value = {
-      event: 'APPROVED',
-      message_template_id: '4242',
-      message_template_name: 'created_in_meta',
-      message_template_language: 'en_US',
-    }
-    const body = {
-      entry: [
-        {
-          id: 'WABA-1',
-          changes: [{ field: 'message_template_status_update', value }],
-        },
-      ],
-    }
-    const req = {
-      text: async () => JSON.stringify(body),
-      headers: { get: () => 'sha256=stub' },
-    } as unknown as Request
-
-    await POST(req)
-    for (const cb of h.state.afterCallbacks) await cb()
-
-    const mockHandle = vi.mocked(handleTemplateWebhookChange)
-    expect(mockHandle).toHaveBeenCalledTimes(1)
-    expect(mockHandle.mock.calls[0][0]).toEqual({
-      field: 'message_template_status_update',
-      value,
-      wabaId: 'WABA-1',
-    })
-    // A template event must not fall through to the messaging branch.
-    expect(h.state.upsertCalls).toHaveLength(0)
-  })
-})
-
 describe('inbound webhook: automation waiting for a reply', () => {
   const triggersFired = () =>
     h.runAutomationsForTrigger.mock.calls.map(
@@ -1082,10 +1081,7 @@ describe('coexistence webhooks (WhatsApp Business app)', () => {
 
   async function runChange(field: string, value: Record<string, unknown>) {
     const body = { entry: [{ id: 'waba-1', changes: [{ field, value: { metadata, ...value } }] }] }
-    await POST({
-      text: async () => JSON.stringify(body),
-      headers: { get: () => 'sha256=stub' },
-    } as unknown as Request)
+    await POST(signedPost(JSON.stringify(body)))
     for (const cb of h.state.afterCallbacks) await cb()
   }
 
@@ -1216,5 +1212,35 @@ describe('coexistence webhooks (WhatsApp Business app)', () => {
       ],
     })
     expect(h.state.contactUpdates).toHaveLength(0)
+  })
+})
+
+describe('inbound webhook: oversized body cap', () => {
+  it('answers 413 for a body over 1 MiB and schedules no processing', async () => {
+    const before = h.state.afterCallbacks.length
+    const res = (await POST(signedPost('x'.repeat(1_048_577)))) as unknown as {
+      init?: { status?: number }
+    }
+    expect(res.init?.status).toBe(413)
+    expect(h.state.afterCallbacks).toHaveLength(before)
+  })
+
+  it('answers 413 from the declared Content-Length alone', async () => {
+    const before = h.state.afterCallbacks.length
+    const req = new Request('http://localhost/api/whatsapp/webhook', {
+      method: 'POST',
+      headers: { 'content-length': '2000000', 'x-hub-signature-256': 'sha256=stub' },
+      body: '{}',
+    })
+    const res = (await POST(req)) as unknown as { init?: { status?: number } }
+    expect(res.init?.status).toBe(413)
+    expect(h.state.afterCallbacks).toHaveLength(before)
+  })
+
+  it('lets a body at the cap through to JSON parsing', async () => {
+    const res = (await POST(signedPost('x'.repeat(1_048_576)))) as unknown as {
+      init?: { status?: number }
+    }
+    expect(res.init?.status).toBe(400)
   })
 })
