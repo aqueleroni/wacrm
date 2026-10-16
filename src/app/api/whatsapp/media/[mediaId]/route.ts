@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
 import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 
 export async function GET(
   _request: Request,
@@ -17,7 +18,10 @@ export async function GET(
       )
     }
 
-    const { supabase, accountId } = await getCurrentAccount()
+    const { supabase, accountId, userId } = await getCurrentAccount()
+
+    const limit = checkRateLimit(`whatsapp-media:${userId}`, RATE_LIMITS.whatsappMedia)
+    if (!limit.success) return rateLimitResponse(limit)
 
     // A Meta media ID is not an authorization token. Only proxy an ID
     // that was persisted on a message the caller can access, then confirm

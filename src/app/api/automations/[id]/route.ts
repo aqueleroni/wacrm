@@ -10,6 +10,9 @@ import {
   validateStepsForActivation,
   validateTriggerForActivation,
 } from '@/lib/automations/validate'
+import { getT } from '@/lib/i18n/translate'
+
+const t = getT('Api')
 
 // ------------------------------------------------------------
 // Tenancy note (GHSA-xvrq-88hg-44q6)
