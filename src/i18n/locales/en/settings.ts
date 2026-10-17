@@ -742,6 +742,10 @@ export const settings = {
       docUpdated: 'Document updated.',
       docRemoved: 'Document removed.',
       reindexed: 'Reindexed {count} document(s).',
+      reindexWithFailures:
+        'Reindexed {reindexed} of {total} document(s). {failedCount} failed: {titles}. Use Reindex to retry.',
+      reindexKeywordOnly:
+        'Reindexed {count} document(s), but {keywordOnlyCount} are searchable by keyword only (semantic indexing failed). Use Reindex to retry.',
       reindexFailed: 'Reindex failed.',
     },
   },

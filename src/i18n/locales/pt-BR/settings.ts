@@ -746,6 +746,10 @@ export const settings = {
       docUpdated: 'Documento atualizado.',
       docRemoved: 'Documento removido.',
       reindexed: '{count} documento(s) reindexado(s).',
+      reindexWithFailures:
+        '{reindexed} de {total} documento(s) reindexado(s). {failedCount} falharam: {titles}. Use Reindexar para tentar de novo.',
+      reindexKeywordOnly:
+        '{count} documento(s) reindexado(s), mas {keywordOnlyCount} só aparecem em busca por palavra-chave (a indexação semântica falhou). Use Reindexar para tentar de novo.',
       reindexFailed: 'Falha ao reindexar.',
     },
   },

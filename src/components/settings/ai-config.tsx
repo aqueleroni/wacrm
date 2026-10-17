@@ -36,6 +36,7 @@ import {
 import type { AiProvider } from '@/lib/ai/types';
 import type { AccountMember } from '@/types';
 import { fetchAccountMembers, memberLabel } from '@/lib/account/members';
+import { invalidateAiAccountStatus } from '@/lib/ai/account-status-cache';
 
 const MASKED_KEY = '••••••••••••••••';
 
@@ -229,6 +230,7 @@ export function AiConfig() {
       });
       const data = await res.json();
       if (res.ok) {
+        invalidateAiAccountStatus();
         toast.success(t('settings.ai.toast.saveSuccess'));
         await fetchConfig();
       } else {
@@ -246,6 +248,7 @@ export function AiConfig() {
     try {
       const res = await fetch('/api/ai/config', { method: 'DELETE' });
       if (res.ok) {
+        invalidateAiAccountStatus();
         toast.success(t('settings.ai.toast.removeSuccess'));
         setConfigured(false);
         setBaseUrl('');

@@ -6,10 +6,13 @@ import {
 } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { loadEmbeddingsKey } from '@/lib/ai/config'
-import { ingestDocument } from '@/lib/ai/knowledge'
+import { ingestDocument, type IngestResult } from '@/lib/ai/knowledge'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { invalidatePresence } from '@/lib/ai/presence-cache'
 import { AiError } from '@/lib/ai/types'
+import { getT } from '@/lib/i18n/translate'
+
+const t = getT('Api')
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -84,8 +87,9 @@ export async function PATCH(request: Request, { params }: Params) {
         supabaseAdmin(),
         accountId,
       )
+      let ingest: IngestResult
       try {
-        await ingestDocument(supabase, accountId, { embeddingsApiKey }, id, content)
+        ingest = await ingestDocument(supabase, accountId, { embeddingsApiKey }, id, content)
       } catch (err) {
         const message = err instanceof AiError ? err.message : 'indexing failed'
         console.error('[ai/knowledge/[id] PATCH] ingest error:', err)
@@ -96,6 +100,18 @@ export async function PATCH(request: Request, { params }: Params) {
           },
           { status: 200 },
         )
+      }
+      if (ingest.keywordOnly) {
+        const message =
+          ingest.embedError instanceof AiError
+            ? ingest.embedError.message
+            : t('ai.knowledge.indexingFailed')
+        console.error('[ai/knowledge/[id] PATCH] embedding error:', ingest.embedError)
+        return NextResponse.json({
+          success: true,
+          keyword_only: true,
+          warning: t('ai.knowledge.updatedIndexFailed', { message }),
+        })
       }
       if (corrupt) {
         return NextResponse.json({
