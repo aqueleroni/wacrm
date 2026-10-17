@@ -3,6 +3,7 @@ import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
 import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
+import { mediaProxyHeaders } from '@/lib/media/proxy-response-headers'
 
 export async function GET(
   _request: Request,
@@ -93,11 +94,10 @@ export async function GET(
     return new Response(new Uint8Array(buffer), {
       status: 200,
       headers: {
-        'Content-Type': contentType || mediaInfo.mimeType || 'application/octet-stream',
+        ...mediaProxyHeaders(mediaId, contentType || mediaInfo.mimeType),
         // The response is authenticated and contains customer data. Never
         // let a browser, CDN, or shared proxy reuse it for another request.
         'Cache-Control': 'private, no-store, max-age=0',
-        'X-Content-Type-Options': 'nosniff',
       },
     })
   } catch (error) {
