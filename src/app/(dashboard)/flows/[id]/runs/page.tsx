@@ -10,6 +10,7 @@ import {
   Clock,
   UserPlus,
   PlayCircle,
+  CircleSlash,
   PauseCircle,
   ChevronDown,
   ChevronRight,
@@ -31,6 +32,7 @@ interface RunRow {
     | "handed_off"
     | "timed_out"
     | "paused_by_agent"
+    | "cancelled"
     | "failed";
   current_node_key: string | null;
   started_at: string;
@@ -56,6 +58,7 @@ const STATUS_CLASSES: Record<RunRow["status"], string> = {
   handed_off: "border-amber-600/40 bg-amber-500/10 text-amber-300",
   timed_out: "border-border bg-muted/60 text-muted-foreground",
   paused_by_agent: "border-border bg-muted text-muted-foreground",
+  cancelled: "border-border bg-muted/60 text-muted-foreground",
   failed: "border-red-600/40 bg-red-500/10 text-red-300",
 };
 
@@ -65,6 +68,7 @@ const STATUS_ICONS = {
   handed_off: UserPlus,
   timed_out: Clock,
   paused_by_agent: PauseCircle,
+  cancelled: CircleSlash,
   failed: CircleAlert,
 } as const;
 
@@ -86,6 +90,7 @@ export default function FlowRunsPage() {
     handed_off: t("flows.runs.status.handedOff"),
     timed_out: t("flows.runs.status.timedOut"),
     paused_by_agent: t("flows.runs.status.pausedByAgent"),
+    cancelled: t("flows.runs.status.cancelled"),
     failed: t("flows.runs.status.failed"),
   };
 

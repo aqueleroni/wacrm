@@ -108,6 +108,7 @@ export const flows = {
       handedOff: 'Transferido',
       timedOut: 'Expirado',
       pausedByAgent: 'Pausado pelo agente',
+      cancelled: 'Cancelado',
       failed: 'Falhou',
     },
   },
@@ -152,6 +153,8 @@ export const flows = {
       noNodes: 'O fluxo precisa de pelo menos um nó antes de ativar.',
       duplicateNodeKey: 'node_key duplicado "{key}".',
       unreachableNode: 'O nó "{key}" não é alcançável a partir da entrada.',
+      autoAdvanceCycle:
+        'Os nós {keys} voltam uns para os outros sem esperar o cliente, então o fluxo ficaria enviando mensagens sem parar. Adicione uma etapa de botões, lista ou pergunta no loop, ou quebre o ciclo.',
     },
     trigger: {
       keywordsRequired: 'Gatilhos por palavra-chave precisam de ao menos uma palavra.',
