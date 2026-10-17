@@ -1,6 +1,7 @@
 import {
   Coins,
   FileText,
+  Inbox,
   KeyRound,
   LayoutGrid,
   Palette,
@@ -29,6 +30,7 @@ export const SETTINGS_SECTIONS = [
   'whatsapp',
   'templates',
   'quick-replies',
+  'inbox',
   'fields',
   'deals',
   'members',
@@ -94,6 +96,12 @@ export function getSectionMeta(t: TranslateFn): Record<SettingsSection, SectionM
       id: 'quick-replies',
       label: t('settings.sections.quickReplies'),
       icon: Zap,
+      group: 'workspace',
+    },
+    inbox: {
+      id: 'inbox',
+      label: t('settings.sections.inbox'),
+      icon: Inbox,
       group: 'workspace',
     },
     fields: {

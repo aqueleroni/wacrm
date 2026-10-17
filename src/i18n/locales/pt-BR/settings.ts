@@ -17,6 +17,7 @@ export const settings = {
     whatsapp: 'WhatsApp',
     templates: 'Modelos',
     quickReplies: 'Respostas rápidas',
+    inbox: 'Caixa de entrada',
     fields: 'Campos e tags',
     deals: 'Negócios e moeda',
     members: 'Membros da equipe',
@@ -290,6 +291,22 @@ export const settings = {
       revokeFailed: 'Falha ao revogar convite',
       invitationRevoked: 'Convite revogado',
     },
+  },
+  inbox: {
+    title: 'Caixa de entrada',
+    description: 'Como o painel mede o tempo de resposta da sua equipe.',
+    replyTarget: 'Meta de tempo de resposta',
+    replyTargetDesc:
+      'O painel destaca conversas que esperam mais do que isso pela primeira resposta e compara a mediana de resposta da equipe com essa meta.',
+    minutesLabel: 'Minutos',
+    hint: 'Um número inteiro de 1 a 1440 (24 horas).',
+    invalid: 'Informe um número inteiro de 1 a 1440.',
+    adminOnlyHint: 'Só administradores da conta podem alterar a meta de tempo de resposta.',
+    save: 'Salvar',
+    saving: 'Salvando...',
+    saveFailed: 'Não foi possível salvar a meta de tempo de resposta',
+    saveSuccess: 'Meta de tempo de resposta atualizada',
+    loadFailed: 'Não foi possível carregar a meta de tempo de resposta',
   },
   quickReplies: {
     title: 'Respostas rápidas',
@@ -657,6 +674,9 @@ export const settings = {
     adminOnly: 'Somente admins e proprietários podem alterar a configuração de IA.',
     loading: 'Carregando…',
     provider: {
+      modelRecommended: 'Recomendado',
+      modelCustom: 'Personalizado',
+      modelHint: 'Escolha um modelo da lista ou digite qualquer ID de modelo que seu provedor aceite.',
       title: 'Provedor e chave',
       description:
         'Sua chave é criptografada em repouso (AES-256-GCM) e não é exibida novamente após salvar.',
@@ -682,6 +702,11 @@ export const settings = {
         'URL base da API compatível com OpenAI, por exemplo https://api.groq.com/openai/v1. O caminho /chat/completions é adicionado automaticamente, a menos que você já o inclua.',
     },
     behaviour: {
+      examplesLabel: 'Exemplos de conversa',
+      examplesPlaceholder: 'Cliente: Vocês abrem sábado?\nAtendente: Sim, das 8h ao meio-dia. Quer que eu marque um horário?',
+      examplesHint: 'Cole algumas conversas reais para a IA copiar seu tom e suas respostas.',
+      previewTitle: 'Prévia',
+      previewEmpty: 'Adicione exemplos para ver como eles vão guiar as respostas.',
       title: 'Comportamento',
       description:
         'Conte ao assistente sobre seu negócio — produtos, tom de voz, o que pode ou não prometer. Esse contexto alimenta rascunhos e respostas automáticas.',

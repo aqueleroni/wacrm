@@ -25,6 +25,13 @@ export interface MetaPhoneInfo {
   quality_rating?: string
 }
 
+export interface MetaPhoneHealth {
+  id: string
+  display_phone_number?: string
+  quality_rating?: string
+  whatsapp_business_manager_messaging_limit?: string
+}
+
 interface MetaErrorResponse {
   error?: {
     message?: string
@@ -194,6 +201,20 @@ export async function listWabaPhoneNumbers(
     url = data.paging?.next
   }
   return out
+}
+
+export async function getPhoneNumberHealth(
+  args: VerifyPhoneNumberArgs
+): Promise<MetaPhoneHealth> {
+  const { phoneNumberId, accessToken } = args
+  const url = `${META_API_BASE}/${phoneNumberId}?fields=id,display_phone_number,quality_rating,whatsapp_business_manager_messaging_limit`
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  return response.json()
 }
 
 // ============================================================

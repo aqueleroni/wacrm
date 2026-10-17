@@ -1,3 +1,5 @@
+import { dashboardOverview } from './dashboard-overview';
+
 export const dashboard = {
   title: 'Painel',
   subtitle: 'Análises em tempo real de conversas, contatos, negócios, disparos e automações.',
@@ -83,4 +85,5 @@ export const dashboard = {
   empty: {
     notEnoughData: 'Dados insuficientes ainda',
   },
+  ...dashboardOverview,
 } as const;
