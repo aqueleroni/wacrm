@@ -74,6 +74,7 @@ export const pipelines = {
     noAssignee: 'Sem responsável',
     newDeal: 'Novo negócio',
     editDeal: 'Editar negócio',
+    searchContacts: 'Buscar contatos…',
     selectContact: 'Selecione um contato',
     linkConversation: 'Ir para conversa',
     currency: 'Moeda',

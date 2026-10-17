@@ -73,6 +73,7 @@ export const pipelines = {
     noAssignee: 'Unassigned',
     newDeal: 'New Deal',
     editDeal: 'Edit Deal',
+    searchContacts: 'Search contacts…',
     selectContact: 'Select a contact',
     linkConversation: 'Link to Conversation',
     currency: 'Currency',
