@@ -154,6 +154,7 @@ export const flows = {
       duplicateNodeKey: 'node_key duplicado "{key}".',
       unreachableNode: 'O nó "{key}" não é alcançável a partir da entrada.',
       autoAdvanceCycle:
+      autoAdvanceChainTooLong: 'A cadeia autoavançada a partir de "{key}" tem {count} nós (máx. {max}).',
         'Os nós {keys} voltam uns para os outros sem esperar o cliente, então o fluxo ficaria enviando mensagens sem parar. Adicione uma etapa de botões, lista ou pergunta no loop, ou quebre o ciclo.',
     },
     trigger: {
