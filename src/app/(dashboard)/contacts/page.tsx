@@ -57,8 +57,11 @@ import { useCan } from '@/hooks/use-can';
 import { useT } from '@/hooks/use-i18n';
 import { GatedButton } from '@/components/ui/gated-button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { contactSearchFilter } from '@/lib/contacts/search-filter';
-import { pageAfterShrink } from '@/lib/contacts/page-bounds';
+import {
+  contactSearchFilter,
+  contactSearchPattern,
+} from '@/lib/contacts/search-filter';
+import { pageAfterRangeError, pageAfterShrink } from '@/lib/contacts/page-bounds';
 
 const PAGE_SIZE = 25;
 
@@ -143,7 +146,7 @@ export default function ContactsPage() {
       // clause. See migration 025_filter_contacts_by_tags.
       const { data, error } = await supabase.rpc('filter_contacts_by_tags', {
         p_tag_ids: selectedTagIds,
-        p_search: term || null,
+        p_search: contactSearchPattern(term),
         p_limit: PAGE_SIZE,
         p_offset: from,
       });
@@ -169,6 +172,13 @@ export default function ContactsPage() {
 
       const { data, count: exactCount, error } = await query;
       if (seq !== fetchSeq.current) return; // superseded by a newer fetch
+      const pageInRange = error
+        ? pageAfterRangeError(page, PAGE_SIZE, error)
+        : null;
+      if (pageInRange !== null && pageInRange !== page) {
+        setPage(pageInRange);
+        return;
+      }
       if (error) {
         toast.error(t('contacts.toast.loadFailed'));
         setLoading(false);
