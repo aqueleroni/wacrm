@@ -131,6 +131,7 @@ export const inbox = {
     noApprovedHint: 'Aprove um modelo no Gerenciador do WhatsApp da Meta e sincronize em Configurações → Modelos.',
     preview: 'Pré-visualização',
     headerLabel: 'Cabeçalho {{1}}',
+    headerVarLabel: 'Texto do cabeçalho ({var})',
     bodyLabelPrefix: 'Corpo',
     urlButtonLabel: 'Botão URL "{text}" — valor para {{1}}',
     urlSuffixPlaceholder: 'Valor do sufixo da URL',

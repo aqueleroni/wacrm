@@ -131,6 +131,7 @@ export const inbox = {
     noApprovedHint: 'Approve a template in Meta WhatsApp Manager, then sync it from Settings → Templates.',
     preview: 'Preview',
     headerLabel: 'Header {{1}}',
+    headerVarLabel: 'Header text ({var})',
     bodyLabelPrefix: 'Body',
     urlButtonLabel: 'URL button "{text}" — value for {{1}}',
     urlSuffixPlaceholder: 'URL suffix value',
