@@ -1,3 +1,103 @@
+<!-- BEGIN:fork-aqueleroni — bloco próprio do fork; manter separado do README do upstream para evitar conflitos -->
+
+# Wp CRM — fork de wacrm (aqueleroni)
+
+> **Agente/dev novo: leia [`PROJECT.md`](./PROJECT.md) antes de qualquer tarefa.**
+> Ele tem a tabela de customizações, o histórico completo e o checklist.
+> Este bloco é o resumo de "o que é" e "como trabalhar aqui".
+
+**O que é:** CRM de WhatsApp (inbox compartilhado, contatos, pipelines,
+disparos, automações, fluxos, assistente de IA) baseado no
+[wacrm](https://github.com/ArnasDon/wacrm), com marca **Wp CRM**,
+white-label por conta, interface 100% em **PT-BR** e uma camada de IA
+evoluída (memória, skills, contexto do CRM, handoff). Público principal:
+clínicas e negócios que atendem pelo WhatsApp.
+
+| Item | Valor |
+|------|-------|
+| Produção | Vercel, projeto `wpcrm` — <https://wpcrm-ten.vercel.app> |
+| Banco | Supabase, ref `tvssbeqafnodzvgzfbsp` (MCP do Cursor: namespace **`project-0-CRM-supabase-crm`**; o `user-supabase` global é OUTRO projeto) |
+| Git | `origin` = aqueleroni/wacrm (fork) · `upstream` = ArnasDon/wacrm (criador) |
+| Stack | Next.js 16.3 (App Router), React 19, TypeScript, Tailwind v4, Supabase, Vitest |
+| Node | **>= 22.12** (`engines` no `package.json`) |
+| Migrations | `supabase/migrations/` **001–063**; a próxima é **064** |
+| Último sync com upstream | 2026-10-19 (commits do upstream até 2026-10-16) |
+
+### Rodar e validar
+
+```bash
+npm install
+cp .env.local.example .env.local   # preencher; NUNCA commitar
+npm run dev                         # http://localhost:3000
+npm run typecheck && npm test && npm run build   # antes de qualquer merge/deploy
+```
+
+### Regras de ouro
+
+1. **Responder ao usuário em português (BR).** Commits em inglês, imperativo.
+2. **Commit, push e deploy só quando o usuário pedir.** Nunca commitar
+   `.env.local`, `.tmp_*`, `.apply_*`, chaves.
+3. **i18n:** toda string nova de UI vira chave em `src/i18n/locales/en/` **e**
+   `src/i18n/locales/pt-BR/`, usada com `useT()` / `t()`.
+   - **Não importar `next-intl`** em `src/` — o upstream adotou, o fork não.
+     Código vindo do upstream que usa `useTranslations`/`useFormatter` funciona
+     via shim em `src/hooks/use-translations.ts` (mapeia `Dashboard.overview` →
+     `dashboard.overview.*` no nosso catálogo).
+   - No servidor (rotas de API, libs), `getT(namespace)` de
+     `src/lib/i18n/translate.ts` lê `messages/en.json` (mantido **igual** ao do
+     upstream) e formata ICU (`plural`/`select`) com `src/lib/i18n/icu-format.ts`.
+   - **Componente client nunca importa o `getT` do servidor** (empacota o
+     `en.json` e a tela fica em inglês). Passe a função de tradução do
+     componente como parâmetro (ex.: `loadActivity(db, t)` no dashboard).
+4. **Preservar customizações do fork** (tabela em `PROJECT.md`): olho na senha,
+   Space Grotesk, marca Wp CRM + `AppLogo` + white-label (migration 031),
+   modelos de fluxo em PT, IA evoluída, coexistência com o app WhatsApp Business.
+5. Diff mínimo, seguindo o estilo existente.
+
+### Atualizar a partir do upstream (método usado)
+
+O fork divergiu demais para `git merge upstream/main` limpo. O que funciona:
+
+1. `git fetch upstream` e listar o que é novo:
+   `git log --oneline main..upstream/main`.
+2. Criar branch `sync/upstream-<mês>` a partir de `main` e aplicar com
+   `git cherry-pick -x <hash>` em ordem: **segurança → correções → features**.
+3. Commits só de dependências (bumps de `package.json`/lock): **pular** e
+   aplicar as versões manualmente no fim, rodando `npm install` uma vez.
+4. Conflitos: manter nosso i18n (`useT`) e o acesso via `supabaseAdmin()` onde
+   já existia; pegar a lógica nova do upstream; trocar `next-intl` pelos shims.
+5. **Migrations do upstream são renumeradas** para a nossa sequência (o remoto
+   tem números próprios, ex.: 031 branding e 046–048 Instagram). Ajustar também
+   as referências em `supabase/ci/verify-schema.sql`.
+6. Validar (`typecheck`, `test`, `build`), aplicar as migrations novas no
+   Supabase via MCP (`apply_migration`, nome = nome do arquivo sem `.sql`),
+   conferir com `list_migrations`, e só então fazer merge em `main`.
+7. Registrar o sync no histórico do `PROJECT.md`.
+
+### Deploy
+
+Push em `main` (o projeto Vercel `wpcrm` faz o build) ou `vercel --prod`.
+Variáveis: `NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY`,
+`ENCRYPTION_KEY`, `META_APP_SECRET`, `NEXT_PUBLIC_META_*`,
+`NEXT_PUBLIC_LOCALE=pt-BR`. Confirmar que o Node da Vercel está em 22.x.
+
+### Mapa rápido
+
+| O quê | Onde |
+|-------|------|
+| Catálogos de texto (UI) | `src/i18n/locales/{en,pt-BR}/*.ts` |
+| Webhook WhatsApp (inbound, status, coexistência) | `src/app/api/whatsapp/webhook/route.ts`, `src/lib/whatsapp/coexistence.ts` |
+| Conexão WhatsApp (Embedded Signup) | `src/app/api/whatsapp/embedded-signup/route.ts`, `docs/whatsapp-connection-troubleshooting.md` |
+| IA (auto-reply, memória, skills, conhecimento) | `src/lib/ai/` |
+| Dashboard novo (RPC `dashboard_overview`) | `src/app/(dashboard)/dashboard/page.tsx`, `src/lib/dashboard/`, migration 063 |
+| Automações / Fluxos | `src/lib/automations/`, `src/lib/flows/` |
+| White-label | `src/components/settings/branding-settings.tsx`, `use-branding.tsx` |
+| Docs extras | `docs/` (auth-emails, multi-waba, public-api, mcp, docker, marketing) |
+
+<!-- END:fork-aqueleroni -->
+
+---
+
 # wacrm — CRM Template for WhatsApp
 
 > Self-hostable CRM template for WhatsApp® — shared inbox, contacts,
