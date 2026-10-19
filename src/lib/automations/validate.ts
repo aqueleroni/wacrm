@@ -1,5 +1,9 @@
 import type { AutomationTriggerType } from '@/types'
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
+import { getT } from '@/lib/i18n/translate'
+import { isValidTimeZone } from './time-of-day'
+
+const t = getT('Validation.automations')
 
 // ------------------------------------------------------------
 // Pre-flight config validation for automations about to be activated.
@@ -122,8 +126,17 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
       if (!nonEmpty(c.subject)) {
         issues.push({ path: `${path}.subject`, message: 'condition subject is required' })
       }
-      if (!nonEmpty(c.operand)) {
-        issues.push({ path: `${path}.operand`, message: 'condition operand is required' })
+      if (c.subject !== 'message_content' && !nonEmpty(c.operand)) {
+        issues.push({ path: `${path}.operand`, message: t('conditionOperandRequired') })
+      }
+      if (
+        (c.subject === 'message_content' || c.subject === 'contact_field') &&
+        !nonEmpty(c.value)
+      ) {
+        issues.push({ path: `${path}.value`, message: t('conditionValueRequired') })
+      }
+      if (c.subject === 'time_of_day' && c.timezone !== undefined && !isValidTimeZone(c.timezone)) {
+        issues.push({ path: `${path}.timezone`, message: t('conditionTimezoneInvalid') })
       }
       break
     case 'send_webhook':

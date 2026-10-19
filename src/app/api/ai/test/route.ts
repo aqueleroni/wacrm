@@ -6,6 +6,10 @@ import { validateAiCredentials } from '@/lib/ai/validate'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { AiError, type AiProvider } from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
+import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
+import { getT } from '@/lib/i18n/translate'
+
+const t = getT('Api')
 
 /**
  * POST /api/ai/test  (admin+)
@@ -54,23 +58,6 @@ export async function POST(request: Request) {
         .maybeSingle()
       existing = data as unknown as { api_key: string; provider: AiProvider; base_url: string | null } | null
     }
-    if (!apiKeyPlain) {
-      if (!existing?.api_key) {
-        return NextResponse.json(
-          { error: 'Enter an API key to test.' },
-          { status: 400 },
-        )
-      }
-      try {
-        apiKeyPlain = decrypt(existing.api_key)
-      } catch {
-        return NextResponse.json(
-          { error: 'Stored API key could not be decrypted — re-enter your key.' },
-          { status: 400 },
-        )
-      }
-    }
-
     let baseUrl: string | null = null
     if (provider === 'openai_compatible') {
       const candidate = baseUrlProvided
@@ -85,6 +72,23 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: err instanceof AiError ? err.message : 'base_url must be a valid http(s) URL', code: 'invalid_base_url' }, { status: 400 })
       }
       baseUrl = candidate
+    }
+
+    if (!apiKeyPlain) {
+      if (!existing?.api_key || !canReuseStoredAiKey(existing, provider, baseUrl)) {
+        return NextResponse.json(
+          { error: t('ai.enterApiKey') },
+          { status: 400 },
+        )
+      }
+      try {
+        apiKeyPlain = decrypt(existing.api_key)
+      } catch {
+        return NextResponse.json(
+          { error: t('ai.storedKeyReenter') },
+          { status: 400 },
+        )
+      }
     }
 
     try {

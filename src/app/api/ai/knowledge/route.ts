@@ -7,8 +7,11 @@ import {
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { loadEmbeddingsKey } from '@/lib/ai/config'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
-import { ingestDocument } from '@/lib/ai/knowledge'
+import { ingestDocument, type IngestResult } from '@/lib/ai/knowledge'
 import { AiError } from '@/lib/ai/types'
+import { getT } from '@/lib/i18n/translate'
+
+const t = getT('Api')
 
 /**
  * GET /api/ai/knowledge
@@ -76,8 +79,9 @@ export async function POST(request: Request) {
       supabaseAdmin(),
       accountId,
     )
+    let ingest: IngestResult
     try {
-      await ingestDocument(
+      ingest = await ingestDocument(
         supabase,
         accountId,
         { embeddingsApiKey },
@@ -95,6 +99,19 @@ export async function POST(request: Request) {
         },
         { status: 200 },
       )
+    }
+    if (ingest.keywordOnly) {
+      const message =
+        ingest.embedError instanceof AiError
+          ? ingest.embedError.message
+          : t('ai.knowledge.indexingFailed')
+      console.error('[ai/knowledge POST] embedding error:', ingest.embedError)
+      return NextResponse.json({
+        success: true,
+        id: doc.id,
+        keyword_only: true,
+        warning: t('ai.knowledge.savedIndexFailed', { message }),
+      })
     }
 
     if (corrupt) {

@@ -10,6 +10,9 @@ export const inbox = {
     filters: {
       all: 'Todas',
       unread: 'Não lidas',
+      waiting: 'Aguardando resposta',
+      unassigned: 'Sem responsável',
+      expiring: 'Janela de resposta fechando',
       open: 'Abertas',
       pending: 'Pendentes',
       closed: 'Fechadas',
@@ -153,6 +156,9 @@ export const inbox = {
     closed: 'Fechada',
   },
   messageThread: {
+    loadOlder: 'Carregar mensagens anteriores',
+    loadingOlder: 'Carregando…',
+    loadOlderFailed: 'Não foi possível carregar as mensagens anteriores.',
     backToConversations: 'Voltar para conversas',
     hideContactPanel: 'Ocultar painel do contato',
     showContactPanel: 'Mostrar painel do contato',

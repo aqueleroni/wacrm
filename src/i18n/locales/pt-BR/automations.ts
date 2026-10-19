@@ -38,6 +38,16 @@ export const automations = {
       leadQualifier: 'Faça perguntas de qualificação para filtrar leads.',
       followUpReminder: 'Envie um lembrete se o contato não responder em 24 horas.',
     },
+    content: {
+      welcomeMessageText: 'Oi! 👋 Obrigado por entrar em contato. Já já a gente te responde.',
+      outOfOfficeText:
+        'Obrigado pela mensagem! Nossa equipe está fora do horário agora (9h às 18h) e responde logo cedo amanhã.',
+      leadQualifierKeywords: 'preço,valor,orçamento,quanto custa,comprar',
+      leadQualifierText:
+        'Que bom, posso te ajudar com os valores! Rapidinho: qual serviço ou produto você está procurando?',
+      followUpReminderText:
+        'Passando aqui pra saber: ficou alguma dúvida? Estamos à disposição pra ajudar!',
+    },
   },
   list: {
     empty: 'Nenhuma automação ainda',
@@ -246,6 +256,7 @@ export const automations = {
         time_of_day: 'Horário do dia',
       },
       operandLabel: 'Operando',
+      timezoneLabel: 'Fuso horário',
       placeholderTime: 'HH:mm-HH:mm',
       placeholderContact: 'nome / e-mail / empresa',
       placeholderTag: 'id da tag',

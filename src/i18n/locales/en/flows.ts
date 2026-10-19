@@ -108,6 +108,7 @@ export const flows = {
       handedOff: 'Handed off',
       timedOut: 'Timed out',
       pausedByAgent: 'Paused by agent',
+      cancelled: 'Cancelled',
       failed: 'Failed',
     },
   },
@@ -152,6 +153,8 @@ export const flows = {
       noNodes: 'A flow needs at least one node before activation.',
       duplicateNodeKey: 'Duplicate node_key "{key}".',
       unreachableNode: 'Node "{key}" is unreachable from the entry node.',
+      autoAdvanceCycle:
+        'Nodes {keys} loop back to each other without waiting for the customer, so the flow would keep sending messages. Add a buttons, list or question step to the loop, or break it.',
     },
     trigger: {
       keywordsRequired: 'Keyword triggers need at least one keyword.',

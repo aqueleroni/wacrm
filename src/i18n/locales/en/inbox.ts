@@ -10,6 +10,9 @@ export const inbox = {
     filters: {
       all: 'All',
       unread: 'Unread',
+      waiting: 'Waiting for reply',
+      unassigned: 'Unassigned',
+      expiring: 'Reply window closing',
       open: 'Open',
       pending: 'Pending',
       closed: 'Closed',
@@ -157,6 +160,9 @@ export const inbox = {
     closed: 'Closed',
   },
   messageThread: {
+    loadOlder: 'Load older messages',
+    loadingOlder: 'Loading…',
+    loadOlderFailed: 'Could not load older messages.',
     backToConversations: "Back to conversations",
     hideContactPanel: "Hide contact panel",
     showContactPanel: "Show contact panel",

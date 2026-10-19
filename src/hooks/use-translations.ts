@@ -1,6 +1,8 @@
 'use client';
 
-import { useT } from '@/hooks/use-i18n';
+import { useMemo } from 'react';
+
+import { useI18n, useT } from '@/hooks/use-i18n';
 
 type Params = Record<string, string | number>;
 
@@ -19,9 +21,26 @@ export function useTranslations(namespace: string) {
     )
     .join('.');
 
-  const translate = function (key: string, values?: Params): string {
-    return t(`${prefix}.${key}`, values);
-  };
-  translate.raw = (key: string): string => t.raw(`${prefix}.${key}`);
-  return translate;
+  return useMemo(
+    () =>
+      Object.assign(
+        (key: string, values?: Params): string => t(`${prefix}.${key}`, values),
+        { raw: (key: string): string => t.raw(`${prefix}.${key}`) },
+      ),
+    [t, prefix],
+  );
+}
+
+/** next-intl `useFormatter` subset (`number`, `dateTime`) on the active locale. */
+export function useFormatter() {
+  const { locale } = useI18n();
+  return useMemo(
+    () => ({
+      number: (value: number, options?: Intl.NumberFormatOptions) =>
+        new Intl.NumberFormat(locale, options).format(value),
+      dateTime: (value: Date | number, options?: Intl.DateTimeFormatOptions) =>
+        new Intl.DateTimeFormat(locale, options).format(value),
+    }),
+    [locale],
+  );
 }

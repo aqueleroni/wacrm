@@ -17,6 +17,7 @@ export const settings = {
     whatsapp: 'WhatsApp',
     templates: 'Templates',
     quickReplies: 'Quick replies',
+    inbox: 'Inbox',
     fields: 'Fields & tags',
     deals: 'Deals & currency',
     members: 'Team members',
@@ -290,6 +291,22 @@ export const settings = {
       revokeFailed: 'Failed to revoke invitation',
       invitationRevoked: 'Invitation revoked',
     },
+  },
+  inbox: {
+    title: 'Inbox',
+    description: "How the dashboard measures your team's reply times.",
+    replyTarget: 'Reply time target',
+    replyTargetDesc:
+      'The dashboard flags conversations that wait longer than this for a first reply, and compares your median reply time with it.',
+    minutesLabel: 'Minutes',
+    hint: 'A whole number from 1 to 1440 (24 hours).',
+    invalid: 'Enter a whole number from 1 to 1440.',
+    adminOnlyHint: 'Only account admins can change the reply time target.',
+    save: 'Save',
+    saving: 'Saving...',
+    saveFailed: "Couldn't save the reply time target",
+    saveSuccess: 'Reply time target updated',
+    loadFailed: "Couldn't load the reply time target",
   },
   quickReplies: {
     title: 'Quick replies',
@@ -654,6 +671,9 @@ export const settings = {
     adminOnly: 'Only admins and owners can change the AI configuration.',
     loading: 'Loading…',
     provider: {
+      modelRecommended: 'Recommended',
+      modelCustom: 'Custom',
+      modelHint: 'Pick a model from the list or type any model ID your provider supports.',
       title: 'Provider & key',
       description:
         'Your key is encrypted at rest (AES-256-GCM) and never shown again after saving.',
@@ -679,6 +699,11 @@ export const settings = {
         'Base URL for the OpenAI-compatible API, for example https://api.groq.com/openai/v1. /chat/completions is added automatically unless you include that path yourself.',
     },
     behaviour: {
+      examplesLabel: 'Conversation examples',
+      examplesPlaceholder: 'Customer: Do you open on Saturdays?\nAgent: Yes, from 8am to noon. Want me to book a time?',
+      examplesHint: 'Paste a few real exchanges so the AI copies your tone and answers.',
+      previewTitle: 'Preview',
+      previewEmpty: 'Add examples to see how they will guide the replies.',
       title: 'Behaviour',
       description:
         'Tell the assistant about your business — products, tone, what it may and may not promise. This context feeds both drafts and auto-replies.',
@@ -742,6 +767,10 @@ export const settings = {
       docUpdated: 'Document updated.',
       docRemoved: 'Document removed.',
       reindexed: 'Reindexed {count} document(s).',
+      reindexWithFailures:
+        'Reindexed {reindexed} of {total} document(s). {failedCount} failed: {titles}. Use Reindex to retry.',
+      reindexKeywordOnly:
+        'Reindexed {count} document(s), but {keywordOnlyCount} are searchable by keyword only (semantic indexing failed). Use Reindex to retry.',
       reindexFailed: 'Reindex failed.',
     },
   },

@@ -1,8 +1,12 @@
 import type { Locale } from './config';
+import { formatIcu } from '@/lib/i18n/icu-format';
 
 type Params = Record<string, string | number>;
 
+const ICU_BRANCH = /\{\s*\w+\s*,\s*(plural|select|selectordinal)\s*,/;
+
 function interpolate(text: string, params?: Params): string {
+  if (ICU_BRANCH.test(text)) return formatIcu(text, params ?? {});
   if (!params) return text;
   return text.replace(/\{(\w+)\}/g, (_, key: string) =>
     params[key] !== undefined ? String(params[key]) : `{${key}}`,

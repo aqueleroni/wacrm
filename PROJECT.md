@@ -29,7 +29,8 @@ npm run dev                          # http://localhost:3000
 - **Supabase project ref:** `tvssbeqafnodzvgzfbsp`
 - **MCP Supabase:** configurado em `.cursor/mcp.json`
 - **Agent Skills:** `.agents/skills/supabase` e `supabase-postgres-best-practices`
-- **Migrations:** `supabase/migrations/` (001–**055** + `20260723230245_account_scoped_message_templates`) — no remoto também existem `046–048` Instagram (fora do repo do fork); próximas do creator devem continuar em **056+**. Rodar novas via MCP ou SQL Editor após sync upstream
+- **Migrations:** `supabase/migrations/` (001–**063** + `20260723230245_account_scoped_message_templates`) — no remoto também existem `046–048` Instagram (fora do repo do fork); próximas do creator devem continuar em **064+**. Rodar novas via MCP (`project-0-CRM-supabase-crm` → `apply_migration`) após sync upstream
+- **Node:** `>= 22.12` (`engines` no `package.json`, exigência do upstream desde out/2026)
 - **Ignorados no git:** `.codex/`, `supabase/.temp/` (ver `.gitignore`)
 - **Locale padrão:** `NEXT_PUBLIC_LOCALE=pt-BR` em `.env.local`
 - **Sem senha padrão** — conta criada em `/signup`
@@ -75,6 +76,11 @@ git push origin main
 | IA APIs | `/api/ai/memory/*`, `/api/ai/skills/*`, `/api/ai/cron/consolidate` | CRUD memória/skills + cron consolidação (~30 min idle) |
 | **Coexistência WhatsApp Business** | `src/lib/whatsapp/coexistence.ts`, `webhook/route.ts` (`handleCoexistenceChange`), `embedded-signup/route.ts`, `meta-api.ts` (`requestSmbAppDataSync`) | Espelha o app no celular: `smb_message_echoes` (msg enviada pelo celular = agente, pausa flow), `history` (até 180 dias, em lote), `smb_app_state_sync` (contatos). Pede sync logo após o Embedded Signup (1x, até 24h). Doc em `docs/whatsapp-connection-troubleshooting.md` |
 | IA OpenAI-compatible | `ai-config.tsx`, `api/ai/config`, `api/ai/test` | Provider do upstream mantendo nosso Select de modelos (texto livre só p/ `openai_compatible`), leitura de `api_key` via `supabaseAdmin()` (038) |
+| **i18n servidor (shim `getT`)** | `src/lib/i18n/translate.ts`, `src/lib/i18n/icu-format.ts`, `messages/en.json` | Código do upstream que usa `getT(namespace)` em rotas/libs lê `messages/en.json` (manter **idêntico** ao upstream) e formata ICU `plural`/`select`. Client **nunca** importa isso |
+| i18n client (shims next-intl) | `src/hooks/use-translations.ts`, `src/i18n/translate.ts` | `useTranslations('Dashboard.overview')` → `dashboard.overview.*` do nosso catálogo; `useFormatter()` via `Intl`; `useT` entende ICU plural/select |
+| Dashboard novo (upstream) | `dashboard/page.tsx`, `src/lib/dashboard/`, `locales/*/dashboard-overview.ts`, migration 063 | RPC `dashboard_overview`; textos PT em `dashboard-overview.ts`; `loadActivity(db, t)` recebe o `t` do componente |
+| Guard `redeem_invitation` | migration `056_account_membership_integrity.sql` | Checagem de "conta tem dados" inclui as tabelas de IA do fork (`ai_agent_memory`, `ai_agent_skills`, `ai_generation_logs`). Tabelas Instagram (046–048, só no remoto) **não** entram |
+| Modelos de automação em PT | `src/lib/automations/templates.ts` (`getLocalizedTemplateContent`), `automations/new/page.tsx`, `automations.templates.content.*` | Mensagens e palavras-chave dos modelos rápidos abrem no idioma do usuário (EN segue como padrão no código, p/ API e upstream) |
 
 **Commits publicados:**
 - `54006c0` — toggle senha login/signup
@@ -121,6 +127,8 @@ git push origin main
 | 2026-09-22 | **Deploy produção (Vercel):** push `main` (etapas 1–2 + #500); migrations 049–051 já no remoto. URL `https://wpcrm-ten.vercel.app`. |
 | 2026-10-13 | **Sync upstream (out):** branch `sync/upstream-oct` via cherry-pick. Segurança (GHSA automations/SSRF/conversations, cache, redirect auth), Next 16.3.8 + bumps de deps; bugs (broadcast >1000 contatos, tags #560, verify_token, #553 #534 #562 #529 #559); features: provider **OpenAI-compatible**, **aguardar resposta** em automações, **/auth/callback + /reset-password** (reset de senha estava quebrado). Migrations renomeadas **052–055** (storage select, definer grants, ai base_url, wait-for-reply). Pulados: commits i18n next-intl (106fe5d, fbabe3f, cfbde12, 2605356, 7287c2a) — ficam com #375. 1170 testes, build ok. Migrations 052–055 **aplicadas** no remoto (via MCP `supabase-crm`). Supabase Auth: liberar `/auth/callback` nas Redirect URLs (`docs/auth-emails.md`). |
 | 2026-10-13 | **Análise WA-AKG** (Baileys/QR não oficial): descartado — exige servidor 24h fora da Vercel, risco de ban, "anti-ban" é só rate limit; código manda heartbeat com URL da instalação ao autor. Escolhida a **coexistência oficial** (Embedded Signup já existente; hoje a Meta pareia o app por **código de verificação** colado no WhatsApp Business, não mais por QR). Implementado espelhamento do app: echoes, histórico, contatos + pedido de sync pós-signup. 1186 testes. **Pendente no Meta App:** assinar campos `smb_message_echoes`, `history`, `smb_app_state_sync`. |
+| 2026-10-19 | **Sync upstream (out, 2ª rodada):** branch `sync/upstream-oct2` via cherry-pick, ordem segurança → correções → dashboard. Segurança: reuso de chave de IA (`canReuseStoredAiKey`), limite de corpo no webhook (413), rate limit + `no-store` no proxy de mídia, config admin. Correções: automações (claim/parked step, fuso), broadcast params JSONB, contatos, contas (guard de convite), fluxos (cancelled/transition_seq, ciclo auto-advance), status de webhook fora de ordem (`pending_message_statuses`), IA não responde após assumir conversa, paginação "carregar mais antigas" no inbox, filtros novos do inbox. **Dashboard novo** + seção Configurações → Inbox (meta de resposta). Shims `getT`/`useTranslations`/`useFormatter` + ICU para não adotar next-intl. Migrations upstream 047–054/059 renumeradas **056–063** e **aplicadas** no remoto. Node ≥ 22.12, deps atualizadas. 1552 testes, build ok. README ganhou bloco do fork para outros agentes. |
+| 2026-10-19 | Modelos rápidos de automação: mensagens e palavras-chave traduzidas (antes vinham em inglês no builder). |
 
 ## Smoke test manual (pós-merge upstream)
 
@@ -138,7 +146,7 @@ Roteiro rápido em produção ou `npm run dev` (conta com WhatsApp conectado):
 | 8 | **Auth alert** | Conta sem acesso WhatsApp — banner na dashboard |
 | 9 | **Webhook** | Mensagem inbound chega (sem duplicar; idempotência 043) |
 
-**CI local:** `npm test` (830 testes) + `npm run build` antes de deploy.
+**CI local:** `npm run typecheck` + `npm test` (~1550 testes) + `npm run build` antes de deploy.
 
 ## Onde customizar branding / UI (referência)
 
@@ -169,7 +177,7 @@ Roteiro rápido em produção ou `npm run dev` (conta com WhatsApp conectado):
 
 ## Supabase / banco
 
-- Usar MCP `supabase-crm` (`.cursor/mcp.json`, ref `tvssbeqafnodzvgzfbsp`) — **não** o `user-supabase` global, que aponta para outro projeto
+- Usar MCP `supabase-crm` (`.cursor/mcp.json`, ref `tvssbeqafnodzvgzfbsp`; no Cursor aparece como namespace `project-0-CRM-supabase-crm`) — **não** o `user-supabase` global, que aponta para outro projeto
 - Skill `.agents/skills/supabase/SKILL.md`
 - RLS habilitado — respeitar `account_id` / membership
 - Branding: colunas em `accounts` (031); logo em bucket `account-branding/account-{id}/`

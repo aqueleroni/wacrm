@@ -12,7 +12,6 @@ import {
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { ActivityItem, ActivityKind } from '@/lib/dashboard/types'
-import { useT } from '@/hooks/use-i18n'
 import { cn } from '@/lib/utils'
 import { EmptyState } from './empty-state'
 import { Skeleton } from './skeleton'
@@ -25,39 +24,41 @@ interface ActivityFeedProps {
 const PAGE_SIZES = [5, 10, 20, 50] as const
 type PageSize = (typeof PAGE_SIZES)[number]
 
-interface KindTheme {
-  icon: ComponentType<{ className?: string }>
-  badge: string
+const KIND_ICON: Record<ActivityKind, ComponentType<{ className?: string }>> = {
+  message: MessageSquare,
+  contact: UserPlus,
+  deal: Briefcase,
+  broadcast: Radio,
+  automation: Zap,
 }
 
-const KIND_THEME: Record<ActivityKind, KindTheme> = {
-  message: { icon: MessageSquare, badge: 'bg-blue-500/10 text-blue-400' },
-  contact: { icon: UserPlus, badge: 'bg-primary/10 text-primary' },
-  deal: { icon: Briefcase, badge: 'bg-primary/10 text-primary' },
-  broadcast: { icon: Radio, badge: 'bg-amber-500/10 text-amber-400' },
-  automation: { icon: Zap, badge: 'bg-rose-500/10 text-rose-400' },
-}
+import { useTranslations } from '@/hooks/use-translations'
 
 export function ActivityFeed({ items, loading }: ActivityFeedProps) {
-  const t = useT()
+  const t = useTranslations('Dashboard.activityFeed')
+  // Start at 5 — a quick scan of the most recent events without
+  // dominating vertical real estate. User expands explicitly via the
+  // footer control when they want deeper history.
   const [pageSize, setPageSize] = useState<PageSize>(5)
 
   const totalLoaded = items?.length ?? 0
   const visible = items?.slice(0, pageSize) ?? []
+  // A size option is "useful" if picking it would reveal rows the
+  // smaller option doesn't already show. With PAGE_SIZES=[5,10,20,50]:
+  // "10" is useful only once we've loaded ≥6 items, "20" once ≥11, etc.
+  // The smallest option is always enabled.
   const isSizeUseful = (size: PageSize, i: number) =>
     i === 0 || totalLoaded > PAGE_SIZES[i - 1]
 
   return (
-    <section className="rounded-xl border border-border bg-card">
+    <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
       <header className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h2 className="text-sm font-semibold text-foreground">
-          {t('dashboard.activity.title')}
-        </h2>
+        <h2 className="text-base font-medium text-foreground">{t('title')}</h2>
         <Link
           href="/inbox"
           className="text-xs font-medium text-primary hover:text-primary/80"
         >
-          {t('dashboard.activity.viewAll')}
+          {t('viewAll')}
         </Link>
       </header>
 
@@ -71,29 +72,26 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
         <div className="p-5">
           <EmptyState
             icon={Inbox}
-            title={t('dashboard.activity.empty.title')}
-            hint={t('dashboard.activity.empty.hint')}
+            title={t('noActivity')}
+            hint={t('noActivityHint')}
           />
         </div>
       ) : (
         <>
           <ul className="divide-y divide-border">
             {visible.map((it, i) => {
-              const theme = KIND_THEME[it.kind]
-              const Icon = theme.icon
+              const Icon = KIND_ICON[it.kind]
+              // Alternating row background for scanability. bg-muted/40
+              // keeps the stripe visible in both light and dark modes
+              // (bg-card/40 vanishes against a white card surface in light).
               const stripe = i % 2 === 0 ? 'bg-transparent' : 'bg-muted/40'
               const row = (
                 <div className="flex items-center gap-3 px-5 py-2.5">
-                  <span
-                    className={cn(
-                      'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full',
-                      theme.badge,
-                    )}
-                  >
+                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
                     <Icon className="h-3.5 w-3.5" />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm text-foreground">
-                    {formatActivityLabel(it, t)}
+                    {it.text}
                   </span>
                   <span className="flex-shrink-0 text-xs text-muted-foreground tabular-nums">
                     {relativeTime(it.at, t)}
@@ -115,16 +113,10 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
           </ul>
           <footer className="flex items-center justify-between border-t border-border px-5 py-3 text-xs">
             <span className="text-muted-foreground tabular-nums">
-              {t('dashboard.activity.showing', {
-                visible: visible.length,
-                total: totalLoaded,
-                plus: totalLoaded === 50 ? '+' : '',
-              })}
+              {t('showingOf', { visible: visible.length, totalLoaded, plus: totalLoaded === 50 ? '+' : '' })}
             </span>
             <div className="flex items-center gap-1">
-              <span className="mr-1 text-muted-foreground">
-                {t('dashboard.activity.showLabel')}
-              </span>
+              <span className="mr-1 text-muted-foreground">{t('show')}</span>
               {PAGE_SIZES.map((size, i) => {
                 const disabled = !isSizeUseful(size, i)
                 return (
@@ -153,32 +145,13 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
   )
 }
 
-function formatActivityLabel(
-  item: ActivityItem,
-  t: ReturnType<typeof useT>,
-): string {
-  const params = { ...item.params }
-  for (const [key, value] of Object.entries(params)) {
-    if (value === 'unknownContact') {
-      params[key] = t('dashboard.activity.items.unknownContact')
-    }
-    if (value === 'unknownAutomation') {
-      params[key] = t('dashboard.activity.items.unknownAutomation')
-    }
-  }
-  return t(`dashboard.activity.items.${item.labelKey}`, params)
-}
-
-function relativeTime(
-  iso: string,
-  t: ReturnType<typeof useT>,
-): string {
+function relativeTime(iso: string, t: ReturnType<typeof useTranslations>): string {
   const then = new Date(iso).getTime()
   if (Number.isNaN(then)) return ''
   const diffSec = Math.round((Date.now() - then) / 1000)
-  if (diffSec < 60) return t('common.time.justNow')
-  if (diffSec < 3600) return t('common.time.minutesAgo', { count: Math.floor(diffSec / 60) })
-  if (diffSec < 86400) return t('common.time.hoursAgo', { count: Math.floor(diffSec / 3600) })
-  if (diffSec < 2_592_000) return t('common.time.daysAgo', { count: Math.floor(diffSec / 86400) })
+  if (diffSec < 60) return t('timeS', { sec: Math.max(1, diffSec) })
+  if (diffSec < 3600) return t('timeM', { min: Math.floor(diffSec / 60) })
+  if (diffSec < 86400) return t('timeH', { hr: Math.floor(diffSec / 3600) })
+  if (diffSec < 2_592_000) return t('timeD', { day: Math.floor(diffSec / 86400) })
   return new Date(iso).toLocaleDateString()
 }

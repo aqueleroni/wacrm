@@ -52,6 +52,53 @@ const TEMPLATE_UI_KEYS: Record<
   },
 };
 
+/** Catalog keys for the message texts (by seed index) and keyword lists
+ *  of each template, so the builder opens them in the user's locale. */
+const TEMPLATE_CONTENT_KEYS: Record<
+  TemplateSlug,
+  { texts: Record<number, string>; keywords?: string }
+> = {
+  welcome_message: {
+    texts: { 0: 'automations.templates.content.welcomeMessageText' },
+  },
+  out_of_office: {
+    texts: { 1: 'automations.templates.content.outOfOfficeText' },
+  },
+  lead_qualifier: {
+    texts: { 0: 'automations.templates.content.leadQualifierText' },
+    keywords: 'automations.templates.content.leadQualifierKeywords',
+  },
+  follow_up_reminder: {
+    texts: { 1: 'automations.templates.content.followUpReminderText' },
+  },
+};
+
+export function getLocalizedTemplateContent(
+  slug: TemplateSlug,
+  t: TranslateFn,
+): Pick<AutomationTemplateDefinition, 'steps' | 'trigger_config'> {
+  const def = AUTOMATION_TEMPLATES[slug];
+  const keys = TEMPLATE_CONTENT_KEYS[slug];
+  const steps = def.steps.map((seed, idx) => {
+    const key = keys.texts[idx];
+    if (!key) return seed;
+    return {
+      ...seed,
+      step_config: { ...seed.step_config, text: t(key) } as AutomationStepConfig,
+    };
+  });
+  const trigger_config = keys.keywords
+    ? {
+        ...def.trigger_config,
+        keywords: t(keys.keywords)
+          .split(',')
+          .map((k) => k.trim())
+          .filter(Boolean),
+      }
+    : def.trigger_config;
+  return { steps, trigger_config };
+}
+
 export function getAutomationTemplateMeta(
   t: TranslateFn,
 ): Record<TemplateSlug, { name: string; description: string }> {
