@@ -44,6 +44,7 @@ export default function DashboardPage() {
 
 function DashboardPageInner() {
   const t = useTranslations('Dashboard.overview')
+  const tActivity = useTranslations('Dashboard.activityFeed.items')
   const router = useRouter()
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
@@ -78,11 +79,11 @@ function DashboardPageInner() {
   }, [range, refresh])
 
   useEffect(() => {
-    loadActivity(createClient(), 50)
+    loadActivity(createClient(), tActivity, 50)
       .then(setActivity)
       .catch((err) => console.error('[dashboard] activity failed:', err))
       .finally(() => setActivityLoading(false))
-  }, [])
+  }, [tActivity])
 
   useEffect(() => {
     const tick = window.setInterval(() => {

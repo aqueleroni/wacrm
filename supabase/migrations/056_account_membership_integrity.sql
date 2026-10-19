@@ -346,6 +346,9 @@ BEGIN
     UNION ALL SELECT 1 FROM ai_knowledge_documents WHERE account_id = v_old_account_id
     UNION ALL SELECT 1 FROM ai_knowledge_chunks WHERE account_id = v_old_account_id
     UNION ALL SELECT 1 FROM ai_usage_log WHERE account_id = v_old_account_id
+    UNION ALL SELECT 1 FROM ai_agent_memory WHERE account_id = v_old_account_id
+    UNION ALL SELECT 1 FROM ai_agent_skills WHERE account_id = v_old_account_id
+    UNION ALL SELECT 1 FROM ai_generation_logs WHERE account_id = v_old_account_id
     LIMIT 1
   ) INTO v_has_data;
 

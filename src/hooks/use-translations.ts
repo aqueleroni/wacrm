@@ -21,11 +21,14 @@ export function useTranslations(namespace: string) {
     )
     .join('.');
 
-  const translate = function (key: string, values?: Params): string {
-    return t(`${prefix}.${key}`, values);
-  };
-  translate.raw = (key: string): string => t.raw(`${prefix}.${key}`);
-  return translate;
+  return useMemo(
+    () =>
+      Object.assign(
+        (key: string, values?: Params): string => t(`${prefix}.${key}`, values),
+        { raw: (key: string): string => t.raw(`${prefix}.${key}`) },
+      ),
+    [t, prefix],
+  );
 }
 
 /** next-intl `useFormatter` subset (`number`, `dateTime`) on the active locale. */

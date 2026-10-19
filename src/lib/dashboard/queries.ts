@@ -1,13 +1,19 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { groupInboundMessages } from './activity-grouping'
 import type { ActivityItem } from './types'
-import { getT } from '@/lib/i18n/translate'
 
 const BROADCAST_STATUS_KEYS = new Set(['draft', 'scheduled', 'sending', 'sent', 'failed'])
 
 type DB = SupabaseClient
 
-export async function loadActivity(db: DB, limit = 20): Promise<ActivityItem[]> {
+/** Translator bound to `dashboard.activityFeed.items`. */
+export type ActivityTranslate = (key: string, values?: Record<string, string | number>) => string
+
+export async function loadActivity(
+  db: DB,
+  t: ActivityTranslate,
+  limit = 20,
+): Promise<ActivityItem[]> {
   const [msgs, contacts, deals, broadcasts, autoLogs] = await Promise.all([
     db
       .from('messages')
@@ -38,7 +44,6 @@ export async function loadActivity(db: DB, limit = 20): Promise<ActivityItem[]> 
   ])
 
   const items: ActivityItem[] = []
-  const t = getT('Dashboard.activityFeed.items')
 
   const inbound = (msgs.data ?? []) as unknown as Array<{
     id: string

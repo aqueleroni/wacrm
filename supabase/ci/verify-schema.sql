@@ -150,17 +150,17 @@ BEGIN
   END IF;
 
   IF to_regprocedure('public.dashboard_overview(integer,text)') IS NULL THEN
-    RAISE EXCEPTION 'public.dashboard_overview(integer, text) is missing — migration 059 did not apply';
+    RAISE EXCEPTION 'public.dashboard_overview(integer, text) is missing — migration 063 did not apply';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'messages_track_conversation_times') THEN
-    RAISE EXCEPTION 'messages_track_conversation_times trigger is missing — migration 059 did not apply';
+    RAISE EXCEPTION 'messages_track_conversation_times trigger is missing — migration 063 did not apply';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'conversations_stamp_closed_at')
      OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'deals_stamp_closed_at') THEN
-    RAISE EXCEPTION 'closed_at triggers are missing — migration 059 did not apply';
+    RAISE EXCEPTION 'closed_at triggers are missing — migration 063 did not apply';
   END IF;
   IF has_function_privilege('anon', 'public.dashboard_overview(integer,text)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'anon can execute dashboard_overview — migration 059 grants are wrong';
+    RAISE EXCEPTION 'anon can execute dashboard_overview — migration 063 grants are wrong';
   END IF;
 
   RAISE NOTICE 'schema verification passed';
