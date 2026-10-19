@@ -12,6 +12,7 @@ import { useT } from "@/hooks/use-i18n"
 import {
   AUTOMATION_TEMPLATES,
   getAutomationTemplateMeta,
+  getLocalizedTemplateContent,
   type TemplateSlug,
 } from "@/lib/automations/templates"
 import { browserTimeZone, withConditionTimezone } from "@/lib/automations/time-of-day"
@@ -38,8 +39,9 @@ function NewAutomationPageInner() {
     if (template && AUTOMATION_TEMPLATES[template]) {
       const def = AUTOMATION_TEMPLATES[template]
       const ui = templateMeta[template]
+      const content = getLocalizedTemplateContent(template, t)
       const steps = expandFromSeeds(
-        def.steps.map((seed, idx) => ({
+        content.steps.map((seed, idx) => ({
           index: idx,
           step_type: seed.step_type,
           step_config: withConditionTimezone(
@@ -54,7 +56,7 @@ function NewAutomationPageInner() {
         name: ui.name,
         description: ui.description,
         trigger_type: def.trigger_type,
-        trigger_config: def.trigger_config as Record<string, unknown>,
+        trigger_config: content.trigger_config as Record<string, unknown>,
         is_active: false,
         steps,
       }
@@ -67,7 +69,7 @@ function NewAutomationPageInner() {
       is_active: false,
       steps: [],
     }
-  }, [template, templateMeta])
+  }, [template, templateMeta, t])
 
   return <AutomationBuilder initial={initial} />
 }

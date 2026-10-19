@@ -38,6 +38,16 @@ export const automations = {
       leadQualifier: 'Ask qualification questions to filter inbound leads.',
       followUpReminder: 'Send a nudge if a contact has not replied within 24 hours.',
     },
+    content: {
+      welcomeMessageText: "Hi! 👋 Thanks for reaching out. We'll get back to you shortly.",
+      outOfOfficeText:
+        'Thanks for your message! Our team is offline right now (9am–6pm) and will reply first thing tomorrow.',
+      leadQualifierKeywords: 'pricing,quote,buy',
+      leadQualifierText:
+        'Great — happy to help with pricing! Quick question: roughly how many seats are you looking for?',
+      followUpReminderText:
+        'Just circling back — did you have any other questions for us? Happy to help!',
+    },
   },
   list: {
     empty: 'No automations yet',
