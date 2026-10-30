@@ -78,6 +78,11 @@ export const inbox = {
   contactPanel: {
     title: 'Contact details',
     tags: 'Tags',
+    removeTag: 'Remove tag',
+    tagUpdateFailed: 'Could not update tags',
+    noAvailableTags: 'No tags yet — create them in Settings',
+    availableTags: 'Available tags',
+    addTags: 'Add tags',
     deals: 'Deals',
     activeDeals: 'Active Deals',
     notes: 'Notes',

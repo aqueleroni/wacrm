@@ -1,5 +1,5 @@
 -- ============================================================
--- 060_inbound_unsupported_reason
+-- 067_inbound_unsupported_reason
 --
 -- Follow-up to 042. Meta hands over an inbound message as
 -- `type: 'unsupported'` when WhatsApp itself cannot represent what the
