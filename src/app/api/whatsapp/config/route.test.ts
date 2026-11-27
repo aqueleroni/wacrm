@@ -191,7 +191,12 @@ describe('POST /api/whatsapp/config', () => {
 describe('POST /api/whatsapp/config registration state', () => {
   const REGISTERED_AT = '2026-01-01T00:00:00.000Z'
 
-  it('clears registered_at when the phone number changes and no PIN is given', async () => {
+  it('does not call /register when the phone number changes and no PIN is given', async () => {
+    // Fork coexistence: Meta TEST / already-active numbers often have no
+    // 2FA PIN. After WABA subscribe succeeds we still stamp registered_at
+    // so the UI does not stay amber (see route.ts "Test / Developer
+    // numbers" block). Upstream's "leave registered_at null" expectation
+    // does not apply here.
     storedConfig = { ...STORED_CONFIG, registered_at: REGISTERED_AT }
     meta.verifyPhoneNumber.mockResolvedValueOnce({
       id: '999888777',
@@ -206,15 +211,15 @@ describe('POST /api/whatsapp/config registration state', () => {
     expect(body).toMatchObject({
       success: true,
       saved: true,
-      registered: false,
-      registration_skipped: true,
+      registered: true,
+      registration_skipped: false,
     })
     expect(meta.registerPhoneNumber).not.toHaveBeenCalled()
     expect(configUpdates).toHaveLength(1)
     expect(configUpdates[0]).toMatchObject({
       phone_number_id: '999888777',
-      registered_at: null,
     })
+    expect(configUpdates[0].registered_at).toEqual(expect.any(String))
   })
 
   it('keeps registered_at when the same registered number is saved without a PIN', async () => {

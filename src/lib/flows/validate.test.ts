@@ -669,7 +669,12 @@ describe("auto-advancing chain length", () => {
         severity: "error",
         scope: "node",
         node_key: "start",
-        message: expect.stringContaining(String(MAX_AUTO_ADVANCING_CHAIN + 1)),
+        messageKey: "flows.validation.flow.autoAdvanceChainTooLong",
+        messageParams: {
+          key: "start",
+          count: MAX_AUTO_ADVANCING_CHAIN + 1,
+          max: MAX_AUTO_ADVANCING_CHAIN,
+        },
       }),
     ]);
   });

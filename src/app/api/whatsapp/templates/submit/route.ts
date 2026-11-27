@@ -159,15 +159,15 @@ export async function POST(request: Request) {
       payload,
     )
     if (existingErr) {
-      return NextResponse.json({ error: t('templates.submitFailed') }, { status: 500 })
+      return NextResponse.json(
+        { error: 'Failed to look up existing templates.' },
+        { status: 500 },
+      )
     }
     if (existing && !isUnsubmittedDraft(existing)) {
       return NextResponse.json(
         {
-          error: t('templates.alreadyExists', {
-            name: payload.name,
-            language: payload.language,
-          }),
+          error: `A template named "${payload.name}" (${payload.language}) already exists for this account.`,
         },
         { status: 409 },
       )

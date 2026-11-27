@@ -54,6 +54,7 @@ import { unlinkNodeReferences } from "@/lib/flows/edges";
 import type { FlowNodeRow, FlowRow } from "@/lib/flows/types";
 import { useT } from "@/hooks/use-i18n";
 import { slugify, type BuilderNode, type NodeType } from "./shared";
+// NODE_META/slugSeed is upstream-only; fork builds keys from the type name.
 
 // ============================================================
 // State shape
@@ -136,7 +137,7 @@ export function uniqueNodeKey(base: string, existing: BuilderNode[]): string {
 }
 
 export function buildNewNode(type: NodeType, existing: BuilderNode[]): BuilderNode {
-  const base = slugify(NODE_META[type].slugSeed, type);
+  const base = slugify(type.replace(/_/g, " "), type);
   return {
     node_key: uniqueNodeKey(base, existing),
     node_type: type,

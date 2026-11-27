@@ -60,23 +60,13 @@ interface MessageBubbleProps {
  * predates migration 042 / Meta sent no reason. Shared by the status
  * icon's tooltip and the line under the bubble.
  */
-/** InteractivePreview with the empty-state labels in the UI language. */
+/** InteractivePreview already localizes empty-state labels via useT. */
 function LocalizedInteractivePreview({
   payload,
 }: {
   payload: NonNullable<Message['interactive_payload']>;
 }) {
-  const t = useTranslations('Interactive');
-  return (
-    <InteractivePreview
-      payload={payload}
-      labels={{
-        body: t('previewBody'),
-        button: t('previewButton'),
-        menu: t('previewMenu'),
-      }}
-    />
-  );
+  return <InteractivePreview payload={payload} />;
 }
 
 const TEMPLATE_BUTTON_ICONS: Record<TemplateButton['type'], LucideIcon> = {

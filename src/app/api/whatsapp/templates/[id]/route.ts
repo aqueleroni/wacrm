@@ -136,7 +136,10 @@ export async function PATCH(
     const categoryChanged = payload.category !== existing.category
     if (categoryChanged && !canEditTemplateCategory(existing.status)) {
       return NextResponse.json(
-        { error: t('templates.categoryLockedApproved') },
+        {
+          error:
+            'Category can only be changed while the template is still a draft or pending Meta review.',
+        },
         { status: 400 },
       )
     }
