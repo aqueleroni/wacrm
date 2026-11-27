@@ -20,8 +20,8 @@ clínicas e negócios que atendem pelo WhatsApp.
 | Git | `origin` = aqueleroni/wacrm (fork) · `upstream` = ArnasDon/wacrm (criador) |
 | Stack | Next.js 16.3 (App Router), React 19, TypeScript, Tailwind v4, Supabase, Vitest |
 | Node | **>= 22.12** (`engines` no `package.json`) |
-| Migrations | `supabase/migrations/` **001–063**; a próxima é **064** |
-| Último sync com upstream | 2026-10-19 (commits do upstream até 2026-10-16) |
+| Migrations | `supabase/migrations/` **001–067**; a próxima é **068** |
+| Último sync com upstream | 2026-11-26 (commits do upstream até 2026-11-17; i18n next-intl PT/ES nativos pulados) |
 
 ### Rodar e validar
 

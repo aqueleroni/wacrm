@@ -29,7 +29,7 @@ npm run dev                          # http://localhost:3000
 - **Supabase project ref:** `tvssbeqafnodzvgzfbsp`
 - **MCP Supabase:** configurado em `.cursor/mcp.json`
 - **Agent Skills:** `.agents/skills/supabase` e `supabase-postgres-best-practices`
-- **Migrations:** `supabase/migrations/` (001–**063** + `20260723230245_account_scoped_message_templates`) — no remoto também existem `046–048` Instagram (fora do repo do fork); próximas do creator devem continuar em **064+**. Rodar novas via MCP (`project-0-CRM-supabase-crm` → `apply_migration`) após sync upstream
+- **Migrations:** `supabase/migrations/` (001–**067** + `20260723230245_account_scoped_message_templates`) — no remoto também existem `046–048` Instagram (fora do repo do fork); próximas do creator devem continuar em **064+**. Rodar novas via MCP (`project-0-CRM-supabase-crm` → `apply_migration`) após sync upstream
 - **Node:** `>= 22.12` (`engines` no `package.json`, exigência do upstream desde out/2026)
 - **Ignorados no git:** `.codex/`, `supabase/.temp/` (ver `.gitignore`)
 - **Locale padrão:** `NEXT_PUBLIC_LOCALE=pt-BR` em `.env.local`
@@ -128,7 +128,7 @@ git push origin main
 | 2026-10-13 | **Sync upstream (out):** branch `sync/upstream-oct` via cherry-pick. Segurança (GHSA automations/SSRF/conversations, cache, redirect auth), Next 16.3.8 + bumps de deps; bugs (broadcast >1000 contatos, tags #560, verify_token, #553 #534 #562 #529 #559); features: provider **OpenAI-compatible**, **aguardar resposta** em automações, **/auth/callback + /reset-password** (reset de senha estava quebrado). Migrations renomeadas **052–055** (storage select, definer grants, ai base_url, wait-for-reply). Pulados: commits i18n next-intl (106fe5d, fbabe3f, cfbde12, 2605356, 7287c2a) — ficam com #375. 1170 testes, build ok. Migrations 052–055 **aplicadas** no remoto (via MCP `supabase-crm`). Supabase Auth: liberar `/auth/callback` nas Redirect URLs (`docs/auth-emails.md`). |
 | 2026-10-13 | **Análise WA-AKG** (Baileys/QR não oficial): descartado — exige servidor 24h fora da Vercel, risco de ban, "anti-ban" é só rate limit; código manda heartbeat com URL da instalação ao autor. Escolhida a **coexistência oficial** (Embedded Signup já existente; hoje a Meta pareia o app por **código de verificação** colado no WhatsApp Business, não mais por QR). Implementado espelhamento do app: echoes, histórico, contatos + pedido de sync pós-signup. 1186 testes. **Pendente no Meta App:** assinar campos `smb_message_echoes`, `history`, `smb_app_state_sync`. |
 | 2026-10-19 | **Sync upstream (out, 2ª rodada):** branch `sync/upstream-oct2` via cherry-pick, ordem segurança → correções → dashboard. Segurança: reuso de chave de IA (`canReuseStoredAiKey`), limite de corpo no webhook (413), rate limit + `no-store` no proxy de mídia, config admin. Correções: automações (claim/parked step, fuso), broadcast params JSONB, contatos, contas (guard de convite), fluxos (cancelled/transition_seq, ciclo auto-advance), status de webhook fora de ordem (`pending_message_statuses`), IA não responde após assumir conversa, paginação "carregar mais antigas" no inbox, filtros novos do inbox. **Dashboard novo** + seção Configurações → Inbox (meta de resposta). Shims `getT`/`useTranslations`/`useFormatter` + ICU para não adotar next-intl. Migrations upstream 047–054/059 renumeradas **056–063** e **aplicadas** no remoto. Node ≥ 22.12, deps atualizadas. 1552 testes, build ok. README ganhou bloco do fork para outros agentes. |
-| 2026-10-19 | Modelos rápidos de automação: mensagens e palavras-chave traduzidas (antes vinham em inglês no builder). |
+| 2026-11-26 | **Sync upstream (nov):** branch `sync/upstream-nov` via cherry-pick, ordem segurança → correções → features. Authz membership holes; engine race gaps (broadcast delivery lease, AI handoff claim); templates account-scope + named variables; dashboard/contacts integrity; login forgot-password tab order; inbox linkify+nofollow, mobile list viewport, contextmenu touch-only, contact panel breakpoint, tags no sidebar; webhook unsupported inbound reason; build worker cap. Migrations upstream renumeradas **064–067** e **aplicadas** no remoto. Deps: dagre 3.1.3, supabase-js 2.119, lucide 1.70, vitest 5.1, prettier 3.10. Pulados: i18n PT/ES nativos (#694/#695), quote-style cosmético do bubble, bumps Dependabot cegos. ~1741 testes, typecheck+build ok. |\n| 2026-10-19 | Modelos rápidos de automação: mensagens e palavras-chave traduzidas (antes vinham em inglês no builder). |
 
 ## Smoke test manual (pós-merge upstream)
 
@@ -146,7 +146,7 @@ Roteiro rápido em produção ou `npm run dev` (conta com WhatsApp conectado):
 | 8 | **Auth alert** | Conta sem acesso WhatsApp — banner na dashboard |
 | 9 | **Webhook** | Mensagem inbound chega (sem duplicar; idempotência 043) |
 
-**CI local:** `npm run typecheck` + `npm test` (~1550 testes) + `npm run build` antes de deploy.
+**CI local:** `npm run typecheck` + `npm test` (~1740 testes) + `npm run build` antes de deploy.
 
 ## Onde customizar branding / UI (referência)
 
