@@ -16,6 +16,7 @@ import {
 } from '@/lib/whatsapp/template-validators'
 import { buildMetaTemplatePayload } from '@/lib/whatsapp/template-components'
 import { ensureMediaHeaderHandle } from '@/lib/whatsapp/template-header-handle'
+import { canEditTemplateCategory } from '@/lib/whatsapp/template-category-edit'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 
 /**
@@ -86,7 +87,7 @@ export async function PATCH(
     // meta_template_id and status — fetch explicitly.
     const { data: existing, error: lookupErr } = await supabase
       .from('message_templates')
-      .select('id, name, status, meta_template_id, language')
+      .select('id, name, status, category, meta_template_id, language')
       .eq('id', id)
       .eq('account_id', accountId)
       .maybeSingle()
@@ -132,6 +133,17 @@ export async function PATCH(
       )
     }
 
+    const categoryChanged = payload.category !== existing.category
+    if (categoryChanged && !canEditTemplateCategory(existing.status)) {
+      return NextResponse.json(
+        {
+          error:
+            'Category can only be changed while the template is still a draft or pending Meta review.',
+        },
+        { status: 400 },
+      )
+    }
+
     if (!isDryRun()) {
       const { data: config, error: configError } = await supabase
         .from('whatsapp_config')
@@ -164,6 +176,7 @@ export async function PATCH(
           metaTemplateId: existing.meta_template_id,
           accessToken,
           components: metaPayload.components,
+          category: categoryChanged ? metaPayload.category : undefined,
         })
       } catch (e) {
         const message = e instanceof Error ? e.message : 'Meta edit failed.'

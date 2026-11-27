@@ -155,6 +155,8 @@ export const flows = {
       unreachableNode: 'Node "{key}" is unreachable from the entry node.',
       autoAdvanceCycle:
         'Nodes {keys} loop back to each other without waiting for the customer, so the flow would keep sending messages. Add a buttons, list or question step to the loop, or break it.',
+      autoAdvanceChainTooLong:
+        'Auto-advancing chain from "{key}" is {count} nodes long (max {max}).',
     },
     trigger: {
       keywordsRequired: 'Keyword triggers need at least one keyword.',

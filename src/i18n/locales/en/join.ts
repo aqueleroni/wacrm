@@ -27,6 +27,10 @@ export const join = {
       title: 'Something went wrong',
       body: "We couldn't verify this invitation right now. Try refreshing the page in a moment.",
     },
+    rateLimited: {
+      title: 'Too many attempts',
+      body: "You've checked this invitation too many times in a short period. Wait a minute, then try again.",
+    },
   },
   actions: {
     tryAgain: 'Try again',

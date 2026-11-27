@@ -23,6 +23,7 @@ export const interactive = {
   idPlaceholder: 'id',
   previewBody: 'Message body…',
   previewButton: 'Button',
+  previewMenu: 'Menu',
   errors: {
     payload_required: 'Interactive message payload is required.',
     body_required: 'Interactive message body text is required.',

@@ -136,17 +136,9 @@ function LoginPageInner() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-muted-foreground">
-                  {t("auth.login.passwordLabel")}
-                </Label>
-                <Link
-                  href="/forgot-password"
-                  className="text-sm text-primary hover:text-primary/80"
-                >
-                  {t("auth.login.forgotPassword")}
-                </Link>
-              </div>
+              <Label htmlFor="password" className="text-muted-foreground">
+                {t("auth.login.passwordLabel")}
+              </Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -174,6 +166,13 @@ function LoginPageInner() {
                   )}
                 </button>
               </div>
+              {/* Below the input so Tab goes email -> password -> link. */}
+              <Link
+                href="/forgot-password"
+                className="self-end text-sm text-primary hover:text-primary/80"
+              >
+                {t("auth.login.forgotPassword")}
+              </Link>
             </div>
 
             <Button

@@ -53,18 +53,26 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { useT } from '@/hooks/use-i18n';
 import { getRoleMeta } from '@/components/settings/role-meta';
+import {
+  RETRYABLE_PEEK_FAIL_REASONS,
+  toPeekResult,
+  type PeekFailReason,
+  type PeekResult,
+} from '@/lib/auth/peek-result';
 
-interface PeekOk {
-  ok: true;
-  account_name: string;
-  role: 'admin' | 'agent' | 'viewer';
-  expires_at: string;
-}
-interface PeekFail {
-  ok: false;
-  reason: 'not_found' | 'used' | 'expired' | 'server_error';
-}
-type PeekResult = PeekOk | PeekFail;
+// Message keys per peek failure reason — resolved through `t` inside
+// the component (hooks can't run at module level). Snake_case reasons
+// come from the API; our join.errors catalogue uses camelCase leaves.
+const FAIL_KEY: Record<
+  PeekFailReason,
+  'notFound' | 'used' | 'expired' | 'rateLimited' | 'serverError'
+> = {
+  not_found: 'notFound',
+  used: 'used',
+  expired: 'expired',
+  rate_limited: 'rateLimited',
+  server_error: 'serverError',
+};
 
 export default function JoinPage() {
   const t = useT();
@@ -100,7 +108,10 @@ export default function JoinPage() {
         }),
         createClient().auth.getUser(),
       ]);
-      const peekBody = (await peekRes.json()) as PeekResult;
+      const peekBody = toPeekResult(
+        peekRes.status,
+        await peekRes.json().catch(() => null),
+      );
       setPeek(peekBody);
       setAuthedUserId(authRes.data.user?.id ?? null);
     } catch (err) {
@@ -125,7 +136,10 @@ export default function JoinPage() {
           }),
           createClient().auth.getUser(),
         ]);
-        const peekBody = (await peekRes.json()) as PeekResult;
+        const peekBody = toPeekResult(
+          peekRes.status,
+          await peekRes.json().catch(() => null),
+        );
         if (cancelled) return;
         setPeek(peekBody);
         setAuthedUserId(authRes.data.user?.id ?? null);
@@ -174,10 +188,10 @@ export default function JoinPage() {
       window.location.href = '/dashboard';
     } catch (err) {
       console.error('[join] redeem error:', err);
-      toast.error(t('common.errors.serverUnreachable'));
+      toast.error(t('join.toast.acceptFailed'));
       setAccepting(false);
     }
-  }, [token]);
+  }, [token, t]);
 
   const handleSignOutAndRetry = useCallback(async () => {
     setSigningOut(true);
@@ -192,7 +206,7 @@ export default function JoinPage() {
       toast.error(t('join.toast.signOutFailed'));
       setSigningOut(false);
     }
-  }, []);
+  }, [t]);
 
   // ----- Loading state (peek pending OR auth not yet resolved) -----
   if (peek === null || authedUserId === undefined) {
@@ -208,7 +222,7 @@ export default function JoinPage() {
 
   // ----- Peek failed -----
   if (!peek.ok) {
-    const errorKey = peek.reason === 'server_error' ? 'serverError' : peek.reason === 'not_found' ? 'notFound' : peek.reason === 'used' ? 'used' : 'expired';
+    const failKey = FAIL_KEY[peek.reason];
     return (
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="items-center text-center">
@@ -216,21 +230,19 @@ export default function JoinPage() {
             <MailX className="h-6 w-6 text-red-400" />
           </div>
           <CardTitle className="text-xl text-foreground">
-            {t(`join.errors.${errorKey}.title`)}
+            {t(`join.errors.${failKey}.title`)}
           </CardTitle>
           <CardDescription className="text-muted-foreground">
-            {t(`join.errors.${errorKey}.body`)}
+            {t(`join.errors.${failKey}.body`)}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
-          {/* For server_error the failure is transient — the network
-              flapped or the peek endpoint hiccupped. Try-again is
-              the right primary action; the "create account" /
-              "sign in" links stay as secondary options. Other
-              failure reasons (not_found / used / expired) are
-              terminal for this token, so no retry — just the
-              signup/sign-in escape hatches. */}
-          {peek.reason === 'server_error' ? (
+          {/* For server_error / rate_limited the failure is transient —
+              Try-again is the right primary action; the "create account" /
+              "sign in" links stay as secondary options. Other failure
+              reasons (not_found / used / expired) are terminal for this
+              token, so no retry — just the signup/sign-in escape hatches. */}
+          {RETRYABLE_PEEK_FAIL_REASONS.has(peek.reason) ? (
             <>
               <Button
                 onClick={loadPeekAndAuth}
@@ -343,7 +355,9 @@ export default function JoinPage() {
             </DialogHeader>
             <div className="space-y-2 py-2 text-xs text-muted-foreground">
               <p>
-                {t('join.conflict.instructions', { account: peek.account_name })}
+                {t('join.conflict.instructions', {
+                  account: peek.account_name,
+                })}
               </p>
             </div>
             <DialogFooter className="bg-popover border-border">

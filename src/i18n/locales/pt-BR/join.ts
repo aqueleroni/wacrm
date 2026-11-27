@@ -27,6 +27,10 @@ export const join = {
       title: 'Algo deu errado',
       body: 'Não foi possível verificar este convite agora. Tente atualizar a página em instantes.',
     },
+    rateLimited: {
+      title: 'Muitas tentativas',
+      body: 'Você verificou este convite vezes demais em pouco tempo. Espere um minuto e tente de novo.',
+    },
   },
   actions: {
     tryAgain: 'Tentar novamente',
